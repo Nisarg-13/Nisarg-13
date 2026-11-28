@@ -18,7 +18,8 @@ jobs:
   update-readme:
     name: Update Readme with Metrics
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The stats action walks every branch of every repo; good runs take 80+ minutes.
+    timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -52,6 +53,27 @@ jobs:
           if [ -n "$new_refresh" ] && [ "$new_refresh" != "$WAKA_REFRESH_TOKEN" ]; then
             echo "::warning::WakaTime rotated the refresh token; update WAKA_REFRESH_TOKEN or the next run will fail."
           fi
+
+      - name: Check WakaTime token
+        env:
+          WAKA_TOKEN: ${{ steps.waka_token.outputs.token }}
+        run: |
+          body="$RUNNER_TEMP/waka_stats.json"
+          for attempt in 1 2 3 4 5; do
+            code=$(curl -sS --max-time 60 -o "$body" -w '%{http_code}' \
+              "https://wakatime.com/api/v1/users/current/stats/last_7_days?api_key=${WAKA_TOKEN}") || code=000
+            if [ "$code" = "200" ] && jq -e '.data' "$body" >/dev/null 2>&1; then
+              echo "WakaTime token accepted."
+              exit 0
+            fi
+            echo "Attempt $attempt: WakaTime returned HTTP $code"
+            # A rejected token will not recover, so do not retry it.
+            case "$code" in 401|403) break ;; esac
+            if [ "$attempt" -lt 5 ]; then sleep 30; fi
+          done
+          reason=$(jq -r '.error // empty' "$body" 2>/dev/null || true)
+          echo "::error::WakaTime stats check failed (HTTP $code). $reason"
+          exit 1
 
       - uses: anmol098/waka-readme-stats@master
         with:
