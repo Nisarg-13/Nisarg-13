@@ -26,10 +26,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Update commit stats
+      - name: Update coding stats
         env:
           # Personal token, needed to read private repositories.
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          # Personal WakaTime OAuth token (not the API key), for the total coding time.
+          WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }}
         run: python3 scripts/commit_stats.py README.md
 
       - name: Commit and push README updates

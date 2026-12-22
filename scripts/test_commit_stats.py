@@ -1,10 +1,12 @@
 """Run with: python3 -m unittest discover -s scripts"""
 
+import io
 import json
 import os
 import subprocess
 import tempfile
 import unittest
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,9 +15,9 @@ import commit_stats as cs
 
 NOW = datetime(2026, 11, 29, 6, 58, 23, tzinfo=timezone.utc)
 README = """intro
-<!--TOTAL_COMMITS_START-->
-**Total Commits:** 965647
-<!--TOTAL_COMMITS_END-->
+<!--TOTAL_CODING_TIME_START-->
+**Total Coding Time:** 1 hr 2 mins
+<!--TOTAL_CODING_TIME_END-->
 <!--START_SECTION:waka-->
 old stats
 <!--END_SECTION:waka-->
@@ -233,12 +235,12 @@ class CountTest(unittest.TestCase):
 
 
 class UpdateReadmeTest(unittest.TestCase):
-    def test_total_matches_the_chart_in_the_same_run(self):
-        # Regression: the total used to show the previous run's figure.
+    def test_writes_the_coding_time_and_the_charts(self):
         dates = {"2026-11-02T10:00:00Z": 3, "2026-11-05T14:00:00Z": 1}
-        result = cs.update_readme(README, dates, NOW)
-        self.assertIn("**Total Commits:** 4\n", result)
-        self.assertNotIn("965647", result)
+        result = cs.update_readme(README, dates, NOW, "1,234 hrs 5 mins")
+        self.assertIn("**Total Coding Time:** 1,234 hrs 5 mins\n", result)
+        self.assertNotIn("1 hr 2 mins", result)
+        self.assertNotIn("Total Commits", result)
         self.assertNotIn("old stats", result)
         self.assertIn("I'm Most Productive on Monday", result)
         self.assertIn("Time Zone: Europe/Berlin", result)
@@ -247,14 +249,60 @@ class UpdateReadmeTest(unittest.TestCase):
         self.assertTrue(result.endswith("outro\n"))
 
     def test_running_twice_gives_the_same_readme(self):
-        once = cs.update_readme(README, {"2026-11-02T10:00:00Z": 1}, NOW)
-        self.assertEqual(cs.update_readme(once, {"2026-11-02T10:00:00Z": 1}, NOW), once)
+        once = cs.update_readme(README, {"2026-11-02T10:00:00Z": 1}, NOW, "5 hrs")
+        self.assertEqual(cs.update_readme(once, {"2026-11-02T10:00:00Z": 1}, NOW, "5 hrs"), once)
 
     def test_no_commits_or_missing_markers_fail(self):
         with self.assertRaises(ValueError):
-            cs.update_readme(README, {}, NOW)
+            cs.update_readme(README, {}, NOW, "5 hrs")
         with self.assertRaises(ValueError):
-            cs.update_readme("no markers here", {"2026-11-02T10:00:00Z": 1}, NOW)
+            cs.update_readme("no markers here", {"2026-11-02T10:00:00Z": 1}, NOW, "5 hrs")
+
+
+class CodingTimeTest(unittest.TestCase):
+    def opener(self, *results):
+        queue = list(results)
+        self.requests = []
+
+        def open_url(request, timeout):
+            self.requests.append(request)
+            result = queue.pop(0)
+            if isinstance(result, Exception):
+                raise result
+            return io.BytesIO(json.dumps(result).encode())
+
+        return open_url
+
+    def http_error(self, code):
+        return urllib.error.HTTPError(cs.WAKATIME_URL, code, "secret body", {}, io.BytesIO(b""))
+
+    def test_returns_the_text_and_keeps_the_token_out_of_the_url(self):
+        opener = self.opener({"data": {"text": "1,234 hrs 5 mins", "is_up_to_date": True}})
+        self.assertEqual(cs.fetch_coding_time("secret-token", opener=opener), "1,234 hrs 5 mins")
+        request = self.requests[0]
+        self.assertNotIn("secret-token", request.full_url)
+        self.assertEqual(request.get_header("Authorization"), "Bearer secret-token")
+
+    def test_waits_until_the_total_is_up_to_date(self):
+        opener = self.opener(
+            {"data": {"text": "3 mins", "is_up_to_date": False}},
+            self.http_error(502),
+            {"data": {"text": "9 hrs", "is_up_to_date": True}},
+        )
+        self.assertEqual(cs.fetch_coding_time("k", opener=opener, sleep=lambda _: None), "9 hrs")
+
+    def test_a_partial_total_is_never_published(self):
+        opener = self.opener(*[{"data": {"text": "3 mins", "is_up_to_date": False}}] * 5)
+        with self.assertRaises(RuntimeError):
+            cs.fetch_coding_time("k", opener=opener, sleep=lambda _: None)
+
+    def test_a_rejected_token_fails_at_once_without_leaking_the_response(self):
+        opener = self.opener(self.http_error(401))
+        with self.assertRaises(RuntimeError) as caught:
+            cs.fetch_coding_time("secret-token", opener=opener, sleep=lambda _: None)
+        self.assertEqual(len(self.requests), 1)
+        self.assertIn("HTTP 401", str(caught.exception))
+        self.assertNotIn("secret", str(caught.exception))
 
 
 class GhQueryTest(unittest.TestCase):

@@ -41,9 +41,9 @@ I care about writing code that's readable, systems that scale, and interfaces th
 ---
 
 ## Coding stats
-<!--TOTAL_COMMITS_START-->
+<!--TOTAL_CODING_TIME_START-->
 **Total Commits:** 146213
-<!--TOTAL_COMMITS_END-->
+<!--TOTAL_CODING_TIME_END-->
 
 <!--START_SECTION:waka-->
 

@@ -1,21 +1,28 @@
-"""Update the commit stats in the profile README.
+"""Update the coding stats in the profile README.
 
-Counts your commits on each branch of each repository, then adds all branches
-together. A commit that is on several branches is counted once for each of them,
-so the total is higher than the number of separate commits. Only the commit
-history is downloaded (no files). Needs `git` and the `gh` CLI, authenticated through
-GH_TOKEN or `gh auth login`.
+The total coding time comes from WakaTime (all time, up to today) and needs
+WAKATIME_TOKEN: your personal OAuth token from https://wakatime.com/oauth.
+A WakaTime API key does not work, because API keys can only send activity.
+
+The day-time and weekday charts count your commits on each branch of each
+repository, then add all branches together. A commit that is on several branches
+is counted once for each of them, so the counts are higher than the number of
+separate commits. Only the commit history is downloaded (no files). Needs `git`
+and the `gh` CLI, authenticated through GH_TOKEN or `gh auth login`.
 
 Workflow logs in this repository are public, so this script never prints
 repository names or API response bodies.
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -23,6 +30,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TIME_ZONE = "Europe/Berlin"
+
+WAKATIME_URL = "https://wakatime.com/api/v1/users/current/all_time_since_today"
 
 REPO_FIELDS = "nodes { id nameWithOwner isFork } pageInfo { endCursor hasNextPage }"
 
@@ -48,6 +57,31 @@ query($cursor: String) {
 
 DAY_TIMES = [("🌞", "Morning"), ("🌆", "Daytime"), ("🌃", "Evening"), ("🌙", "Night")]
 WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def fetch_coding_time(token, opener=urllib.request.urlopen, sleep=time.sleep, attempts=5):
+    """Return your all-time coding time from WakaTime as text, such as "1,234 hrs 5 mins"."""
+    # The token goes in a header, never in the URL, so it cannot end up in a log.
+    request = urllib.request.Request(WAKATIME_URL, headers={"Authorization": f"Bearer {token}"})
+    reason = "no response"
+    for attempt in range(1, attempts + 1):
+        try:
+            with opener(request, timeout=60) as response:
+                data = json.load(response)["data"]
+            # While WakaTime recalculates, it answers with an old or partial total.
+            if data.get("is_up_to_date") and data.get("text"):
+                return data["text"]
+            reason = "the total is still being calculated"
+        except urllib.error.HTTPError as error:
+            reason = f"HTTP {error.code}"
+            if error.code in (401, 403):  # a rejected token will not recover
+                break
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            reason = type(error).__name__
+        if attempt < attempts:
+            sleep(10 * attempt)
+    # Only the reason is reported: the response body is never printed.
+    raise RuntimeError(f"WakaTime query failed ({reason})")
 
 
 def gh_query(query, variables, runner=subprocess.run, sleep=time.sleep, attempts=3):
@@ -242,13 +276,12 @@ def replace_between(text, start, end, content):
     return pattern.sub(lambda _: f"{start}\n{content}\n{end}", text)
 
 
-def update_readme(readme, date_counts, now):
-    total = sum(date_counts.values())
-    if not total:
+def update_readme(readme, date_counts, now, coding_time):
+    if not sum(date_counts.values()):
         raise ValueError("No commits found, so the README was left unchanged")
     day_counts, week_counts = count_by_time(date_counts)
     readme = replace_between(
-        readme, "<!--TOTAL_COMMITS_START-->", "<!--TOTAL_COMMITS_END-->", f"**Total Commits:** {total}"
+        readme, "<!--TOTAL_CODING_TIME_START-->", "<!--TOTAL_CODING_TIME_END-->", f"**Total Coding Time:** {coding_time}"
     )
     return replace_between(
         readme, "<!--START_SECTION:waka-->", "<!--END_SECTION:waka-->", render_section(day_counts, week_counts, now)
@@ -257,9 +290,14 @@ def update_readme(readme, date_counts, now):
 
 def main(argv):
     path = Path(argv[1] if len(argv) > 1 else "README.md")
+    token = os.environ.get("WAKATIME_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("WAKATIME_TOKEN is not set")
+    coding_time = fetch_coding_time(token)  # first, because it is fast and fails early
     date_counts, repo_count = collect_commits(gh_query)
-    updated = update_readme(path.read_text(encoding="utf-8"), date_counts, datetime.now(timezone.utc))
+    updated = update_readme(path.read_text(encoding="utf-8"), date_counts, datetime.now(timezone.utc), coding_time)
     path.write_text(updated, encoding="utf-8")
+    print(f"Total coding time: {coding_time}.")
     print(f"Counted {sum(date_counts.values())} commits (all branches added up) in {repo_count} repositories.")
 
 
