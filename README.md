@@ -42,34 +42,34 @@ I care about writing code that's readable, systems that scale, and interfaces th
 
 ## Coding stats
 <!--TOTAL_CODING_TIME_START-->
-**Total Coding Time:** 894 hrs 48 mins
+**Total Coding Time:** 1,051 hrs 19 mins
 <!--TOTAL_CODING_TIME_END-->
 
 <!--START_SECTION:waka-->
 
 ```text
-🌞 Morning                56883 commits       ██████████░░░░░░░░░░░░░░░   39.85 % 
-🌆 Daytime                70536 commits       ████████████░░░░░░░░░░░░░   49.41 % 
-🌃 Evening                14448 commits       ███░░░░░░░░░░░░░░░░░░░░░░   10.12 % 
-🌙 Night                  889 commits         ░░░░░░░░░░░░░░░░░░░░░░░░░   00.62 % 
+🌞 Morning                428 hrs 11 mins     ██████████░░░░░░░░░░░░░░░   40.73 % 
+🌆 Daytime                498 hrs 42 mins     ████████████░░░░░░░░░░░░░   47.44 % 
+🌃 Evening                119 hrs 22 mins     ███░░░░░░░░░░░░░░░░░░░░░░   11.35 % 
+🌙 Night                  5 hrs 4 mins        ░░░░░░░░░░░░░░░░░░░░░░░░░   00.48 % 
 ```
-📅 **I'm Most Productive on Thursday** 
+📅 **I'm Most Productive on Wednesday** 
 
 ```text
-Monday                   26577 commits       █████░░░░░░░░░░░░░░░░░░░░   18.62 % 
-Tuesday                  29546 commits       █████░░░░░░░░░░░░░░░░░░░░   20.70 % 
-Wednesday                28714 commits       █████░░░░░░░░░░░░░░░░░░░░   20.11 % 
-Thursday                 29560 commits       █████░░░░░░░░░░░░░░░░░░░░   20.71 % 
-Friday                   22172 commits       ████░░░░░░░░░░░░░░░░░░░░░   15.53 % 
-Saturday                 3220 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   02.26 % 
-Sunday                   2967 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   02.08 % 
+Monday                   177 hrs 43 mins     ████░░░░░░░░░░░░░░░░░░░░░   16.90 % 
+Tuesday                  193 hrs 20 mins     █████░░░░░░░░░░░░░░░░░░░░   18.39 % 
+Wednesday                215 hrs 50 mins     █████░░░░░░░░░░░░░░░░░░░░   20.53 % 
+Thursday                 207 hrs 27 mins     █████░░░░░░░░░░░░░░░░░░░░   19.73 % 
+Friday                   149 hrs 5 mins      ████░░░░░░░░░░░░░░░░░░░░░   14.18 % 
+Saturday                 47 hrs 48 mins      █░░░░░░░░░░░░░░░░░░░░░░░░   04.55 % 
+Sunday                   60 hrs 6 mins       █░░░░░░░░░░░░░░░░░░░░░░░░   05.72 % 
 ```
 
 ```text
 🕑︎ Time Zone: Europe/Berlin
 ```
 
- Last Updated on 22/12/2026 12:05:36 UTC
+ Last Updated on 22/12/2026 12:35:59 UTC
 <!--END_SECTION:waka-->
 
 ---
