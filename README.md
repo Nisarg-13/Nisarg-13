@@ -42,34 +42,34 @@ I care about writing code that's readable, systems that scale, and interfaces th
 
 ## Coding stats
 <!--TOTAL_CODING_TIME_START-->
-**Total Commits:** 146213
+**Total Coding Time:** 894 hrs 48 mins
 <!--TOTAL_CODING_TIME_END-->
 
 <!--START_SECTION:waka-->
 
 ```text
-🌞 Morning                58232 commits       ██████████░░░░░░░░░░░░░░░   39.83 % 
-🌆 Daytime                72214 commits       ████████████░░░░░░░░░░░░░   49.39 % 
-🌃 Evening                14860 commits       ███░░░░░░░░░░░░░░░░░░░░░░   10.16 % 
-🌙 Night                  907 commits         ░░░░░░░░░░░░░░░░░░░░░░░░░   00.62 % 
+🌞 Morning                56883 commits       ██████████░░░░░░░░░░░░░░░   39.85 % 
+🌆 Daytime                70536 commits       ████████████░░░░░░░░░░░░░   49.41 % 
+🌃 Evening                14448 commits       ███░░░░░░░░░░░░░░░░░░░░░░   10.12 % 
+🌙 Night                  889 commits         ░░░░░░░░░░░░░░░░░░░░░░░░░   00.62 % 
 ```
-📅 **I'm Most Productive on Tuesday** 
+📅 **I'm Most Productive on Thursday** 
 
 ```text
-Monday                   27276 commits       █████░░░░░░░░░░░░░░░░░░░░   18.65 % 
-Tuesday                  30242 commits       █████░░░░░░░░░░░░░░░░░░░░   20.68 % 
-Wednesday                29431 commits       █████░░░░░░░░░░░░░░░░░░░░   20.13 % 
-Thursday                 30221 commits       █████░░░░░░░░░░░░░░░░░░░░   20.67 % 
-Friday                   22701 commits       ████░░░░░░░░░░░░░░░░░░░░░   15.53 % 
-Saturday                 3306 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   02.26 % 
-Sunday                   3036 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   02.08 % 
+Monday                   26577 commits       █████░░░░░░░░░░░░░░░░░░░░   18.62 % 
+Tuesday                  29546 commits       █████░░░░░░░░░░░░░░░░░░░░   20.70 % 
+Wednesday                28714 commits       █████░░░░░░░░░░░░░░░░░░░░   20.11 % 
+Thursday                 29560 commits       █████░░░░░░░░░░░░░░░░░░░░   20.71 % 
+Friday                   22172 commits       ████░░░░░░░░░░░░░░░░░░░░░   15.53 % 
+Saturday                 3220 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   02.26 % 
+Sunday                   2967 commits        █░░░░░░░░░░░░░░░░░░░░░░░░   02.08 % 
 ```
 
 ```text
 🕑︎ Time Zone: Europe/Berlin
 ```
 
- Last Updated on 22/12/2026 04:50:24 UTC
+ Last Updated on 22/12/2026 12:05:36 UTC
 <!--END_SECTION:waka-->
 
 ---
